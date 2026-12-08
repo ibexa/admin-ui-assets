@@ -5,6 +5,12 @@
 $item-height: calculateRem(32px);
 $item-gap: calculateRem(4px);
 
+@property --ids-dropdown-viewport-inset-top {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0;
+}
+
 .ids-dropdown {
     $self: &;
 

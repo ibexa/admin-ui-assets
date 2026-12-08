@@ -11,6 +11,7 @@ var _items = require("../../utils/items");
 var _ItemsList = require("../ItemsList");
 var _Search = require("../Search");
 var _Translator = require("../../../../context/Translator");
+var _viewportInset = require("../../utils/viewportInset");
 var _useKeyEvent = require("../../../../hooks/useKeyEvent");
 var _ItemsContainer = require("./ItemsContainer.types");
 var cache;
@@ -21,11 +22,12 @@ function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t =
 function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
 function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r; if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) { var i = r.call(t, e || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === e ? String : Number)(t); }
-function _slicedToArray(r, e) { return _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { var l, n, i, a, u = [], o = !0, f = !1; try { if (i = (e = e.call(r)).next, 0 === t) { if (Object(e) !== e) return; o = !1; } else for (; !(o = (l = i.call(e)).done) && (u.push(l.value), u.length !== t); o = !0); } catch (r) { f = !0, n = r; } finally { try { if (!o && null != e["return"] && (a = e["return"](), Object(a) !== a)) return; } finally { if (f) throw n; } } return u; } }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
+function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
 var VIEWPORT_MARGIN = 16;
 var ItemsContainer = exports.ItemsContainer = function ItemsContainer(_ref) {
   var _filteredItems$, _attributes$popper;
@@ -74,7 +76,16 @@ var ItemsContainer = exports.ItemsContainer = function ItemsContainer(_ref) {
     _useState10 = _slicedToArray(_useState1, 2),
     itemsMaxHeight = _useState10[0],
     setItemsMaxHeight = _useState10[1];
+  var viewportInsetTop = referenceElement ? (0, _viewportInset.getViewportInsetTop)(referenceElement) : 0;
   var _usePopper = (0, _reactPopper.usePopper)(referenceElement, popperElement, {
+      modifiers: [{
+        name: 'flip',
+        options: {
+          padding: {
+            top: viewportInsetTop
+          }
+        }
+      }],
       placement: isTopPlacementForced ? 'top-start' : 'bottom-start',
       strategy: 'fixed'
     }),
@@ -115,7 +126,12 @@ var ItemsContainer = exports.ItemsContainer = function ItemsContainer(_ref) {
     if (!itemsRef.current) {
       return 0;
     }
-    return itemsRef.current.scrollHeight;
+    var itemsStyle = itemsRef.current.style;
+    var inlineMaxHeight = itemsStyle.maxHeight;
+    itemsStyle.removeProperty('max-height');
+    var naturalItemsHeight = itemsRef.current.offsetHeight;
+    itemsStyle.maxHeight = inlineMaxHeight;
+    return naturalItemsHeight;
   }, []);
   var calculateMaxAvailableItemsHeight = (0, _react.useCallback)(function (availableHeight) {
     if (!isOpen || !popperElement || !itemsRef.current) {
@@ -187,7 +203,7 @@ var ItemsContainer = exports.ItemsContainer = function ItemsContainer(_ref) {
             dropdownBottom = _referenceElement$get2.bottom;
           return windowHeight - dropdownBottom;
         }
-        return referenceElement.getBoundingClientRect().top;
+        return referenceElement.getBoundingClientRect().top - viewportInsetTop;
       };
       var availableHeight = getAvailableHeight();
       var availableItemsHeight = calculateMaxAvailableItemsHeight(availableHeight);
@@ -199,7 +215,7 @@ var ItemsContainer = exports.ItemsContainer = function ItemsContainer(_ref) {
         setItemsMaxHeight(availableItemsHeight);
       }
     }
-  }, [styles.popper.transform, popperPlacement, referenceElement, calculateMaxAvailableItemsHeight, filteredItems, getNaturalItemsHeight]);
+  }, [styles.popper.transform, popperPlacement, referenceElement, calculateMaxAvailableItemsHeight, filteredItems, getNaturalItemsHeight, viewportInsetTop]);
   (0, _react.useLayoutEffect)(function () {
     if (isOpen && referenceElement) {
       var _referenceElement$get3 = referenceElement.getBoundingClientRect(),
@@ -211,7 +227,7 @@ var ItemsContainer = exports.ItemsContainer = function ItemsContainer(_ref) {
         closeDropdown();
         return;
       }
-      var availableSpaceAbove = referenceTop;
+      var availableSpaceAbove = referenceTop - viewportInsetTop;
       var availableSpaceBelow = windowHeight - referenceBottom;
       var naturalItemsHeight = getNaturalItemsHeight();
       var originalDropdownFitsInViewport = availableSpaceBelow > naturalItemsHeight;
@@ -219,7 +235,7 @@ var ItemsContainer = exports.ItemsContainer = function ItemsContainer(_ref) {
       var showDropdownAbove = moreSpaceAbove && !originalDropdownFitsInViewport;
       setIsTopPlacementForced(showDropdownAbove);
     }
-  }, [isOpen, referenceElement, styles.popper.transform, filteredItems, getNaturalItemsHeight]);
+  }, [isOpen, referenceElement, styles.popper.transform, filteredItems, getNaturalItemsHeight, viewportInsetTop]);
   (0, _useKeyEvent.useKeyDown)(['Enter', ' '], function (event) {
     var activeElement = window.document.activeElement;
     if (isOpen && activeElement !== null && activeElement !== void 0 && activeElement.classList.contains('ids-dropdown__item') && activeElement instanceof HTMLElement) {
