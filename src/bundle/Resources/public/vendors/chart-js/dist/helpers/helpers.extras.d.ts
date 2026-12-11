@@ -12,7 +12,10 @@ export declare function throttled<TArgs extends Array<any>>(fn: (...args: TArgs)
 /**
  * Debounces calling `fn` for `delay` ms
  */
-export declare function debounce<TArgs extends Array<any>>(fn: (...args: TArgs) => void, delay: number): (...args: TArgs) => number;
+export declare function debounce<TArgs extends Array<any>>(fn: (...args: TArgs) => void, delay: number): {
+    (...args: TArgs): number;
+    cancel(): void;
+};
 /**
  * Converts 'start' to 'left', 'end' to 'right' and others to 'center'
  * @private

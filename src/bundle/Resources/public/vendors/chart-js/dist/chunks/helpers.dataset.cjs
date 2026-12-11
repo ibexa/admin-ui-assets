@@ -1,5 +1,5 @@
 /*!
- * Chart.js v4.6.2
+ * Chart.js v4.6.3
  * https://www.chartjs.org
  * (c) 2026 Chart.js Contributors
  * Released under the MIT License
@@ -22,30 +22,16 @@ function getHoverColor(value) {
     return isPatternOrGradient(value) ? value : new color$1.Color(value).saturate(0.5).darken(0.1).hexString();
 }
 
-/**
- * @namespace Chart.helpers
- */ /**
- * An empty function that can be used, for example, for optional callback.
- */ function noop() {
-/* noop */ }
-/**
- * Returns a unique id, sequentially generated from a global variable.
- */ const uid = (()=>{
+function noop() {
+ }
+ const uid = (()=>{
     let id = 0;
     return ()=>id++;
 })();
-/**
- * Returns true if `value` is neither null nor undefined, else returns false.
- * @param value - The value to test.
- * @since 2.7.0
- */ function isNullOrUndef(value) {
+ function isNullOrUndef(value) {
     return value === null || value === undefined;
 }
-/**
- * Returns true if `value` is an array (including typed arrays), else returns false.
- * @param value - The value to test.
- * @function
- */ function isArray(value) {
+ function isArray(value) {
     if (Array.isArray && Array.isArray(value)) {
         return true;
     }
@@ -55,45 +41,25 @@ function getHoverColor(value) {
     }
     return false;
 }
-/**
- * Returns true if `value` is an object (excluding null), else returns false.
- * @param value - The value to test.
- * @since 2.7.0
- */ function isObject(value) {
+ function isObject(value) {
     return value !== null && Object.prototype.toString.call(value) === '[object Object]';
 }
-/**
- * Returns true if `value` is a finite number, else returns false
- * @param value  - The value to test.
- */ function isNumberFinite(value) {
+ function isNumberFinite(value) {
     return (typeof value === 'number' || value instanceof Number) && isFinite(+value);
 }
-/**
- * Returns `value` if finite, else returns `defaultValue`.
- * @param value - The value to return if defined.
- * @param defaultValue - The value to return if `value` is not finite.
- */ function finiteOrDefault(value, defaultValue) {
+ function finiteOrDefault(value, defaultValue) {
     return isNumberFinite(value) ? value : defaultValue;
 }
-/**
- * Returns `value` if defined, else returns `defaultValue`.
- * @param value - The value to return if defined.
- * @param defaultValue - The value to return if `value` is undefined.
- */ function valueOrDefault(value, defaultValue) {
+ function valueOrDefault(value, defaultValue) {
     return typeof value === 'undefined' ? defaultValue : value;
 }
 const toPercentage = (value, dimension)=>typeof value === 'string' && value.endsWith('%') ? parseFloat(value) / 100 : +value / dimension;
 const toDimension = (value, dimension)=>typeof value === 'string' && value.endsWith('%') ? parseFloat(value) / 100 * dimension : +value;
-/**
- * Calls `fn` with the given `args` in the scope defined by `thisArg` and returns the
- * value returned by `fn`. If `fn` is not a function, this method returns undefined.
- * @param fn - The function to call.
- * @param args - The arguments with which `fn` should be called.
- * @param [thisArg] - The value of `this` provided for the call to `fn`.
- */ function callback(fn, args, thisArg) {
+ function callback(fn, args, thisArg) {
     if (fn && typeof fn.call === 'function') {
         return fn.apply(thisArg, args);
     }
+    return undefined;
 }
 function each(loopable, fn, thisArg, reverse) {
     let i, len, keys;
@@ -116,12 +82,7 @@ function each(loopable, fn, thisArg, reverse) {
         }
     }
 }
-/**
- * Returns true if the `a0` and `a1` arrays have the same content, else returns false.
- * @param a0 - The array to compare
- * @param a1 - The array to compare
- * @private
- */ function _elementsEqual(a0, a1) {
+ function _elementsEqual(a0, a1) {
     let i, ilen, v0, v1;
     if (!a0 || !a1 || a0.length !== a1.length) {
         return false;
@@ -135,10 +96,7 @@ function each(loopable, fn, thisArg, reverse) {
     }
     return true;
 }
-/**
- * Returns a deep copy of `source` without keeping references on objects and arrays.
- * @param source - The value to clone.
- */ function clone(source) {
+ function clone(source) {
     if (isArray(source)) {
         return source.map(clone);
     }
@@ -161,18 +119,13 @@ function isValidKey(key) {
         'constructor'
     ].indexOf(key) === -1;
 }
-/**
- * The default merger when Chart.helpers.merge is called without merger option.
- * Note(SB): also used by mergeConfig and mergeScaleConfig as fallback.
- * @private
- */ function _merger(key, target, source, options) {
+ function _merger(key, target, source, options) {
     if (!isValidKey(key)) {
         return;
     }
     const tval = target[key];
     const sval = source[key];
     if (isObject(tval) && isObject(sval)) {
-        // eslint-disable-next-line @typescript-eslint/no-use-before-define
         merge(tval, sval, options);
     } else {
         target[key] = clone(sval);
@@ -202,15 +155,11 @@ function merge(target, source, options) {
     return target;
 }
 function mergeIf(target, source) {
-    // eslint-disable-next-line @typescript-eslint/no-use-before-define
     return merge(target, source, {
         merger: _mergerIf
     });
 }
-/**
- * Merges source[key] in target[key] only if target[key] is undefined.
- * @private
- */ function _mergerIf(key, target, source) {
+ function _mergerIf(key, target, source) {
     if (!isValidKey(key)) {
         return;
     }
@@ -222,25 +171,16 @@ function mergeIf(target, source) {
         target[key] = clone(sval);
     }
 }
-/**
- * @private
- */ function _deprecated(scope, value, previous, current) {
+ function _deprecated(scope, value, previous, current) {
     if (value !== undefined) {
         console.warn(scope + ': "' + previous + '" is deprecated. Please use "' + current + '" instead');
     }
 }
-// resolveObjectKey resolver cache
-// Use a null-prototype object so keys colliding with Object.prototype members
-// (e.g. 'toString', 'hasOwnProperty', '__proto__') don't resolve to inherited values.
 const keyResolvers = Object.create(null);
-// Chart.helpers.core resolveObjectKey should resolve empty key to root object
 keyResolvers[''] = (v)=>v;
-// default resolvers
 keyResolvers.x = (o)=>o.x;
 keyResolvers.y = (o)=>o.y;
-/**
- * @private
- */ function _splitKey(key) {
+ function _splitKey(key) {
     const parts = key.split('.');
     const keys = [];
     let tmp = '';
@@ -271,14 +211,11 @@ function resolveObjectKey(obj, key) {
     const resolver = keyResolvers[key] || (keyResolvers[key] = _getKeyResolver(key));
     return resolver(obj);
 }
-/**
- * @private
- */ function _capitalize(str) {
+ function _capitalize(str) {
     return str.charAt(0).toUpperCase() + str.slice(1);
 }
 const defined = (value)=>typeof value !== 'undefined';
 const isFunction = (value)=>typeof value === 'function';
-// Adapted from https://stackoverflow.com/questions/31128855/comparing-ecma6-sets-for-equality#31129384
 const setsEqual = (a, b)=>{
     if (a.size !== b.size) {
         return false;
@@ -290,17 +227,23 @@ const setsEqual = (a, b)=>{
     }
     return true;
 };
-/**
- * @param e - The event
- * @private
- */ function _isClickEvent(e) {
-    return e.type === 'mouseup' || e.type === 'click' || e.type === 'contextmenu';
+ function _isClickEvent(e, events) {
+    if (e.type === 'mouseup') {
+        return !events || !events.includes('click');
+    }
+    return e.type === 'click' || e.type === 'contextmenu';
+}
+ function _pointerOwnsActive(inChartArea, replay, changed) {
+    return inChartArea && (!replay || changed);
+}
+ function _hasOwn(object, key) {
+    return Object.prototype.hasOwnProperty.call(object, key);
+}
+ function _isRadialScale(scale) {
+    return !!scale && isFunction(scale.getPointPositionForValue);
 }
 
-/**
- * @alias Chart.helpers.math
- * @namespace
- */ const PI = Math.PI;
+const PI = Math.PI;
 const TAU = 2 * PI;
 const PITAU = TAU + PI;
 const INFINITY = Number.POSITIVE_INFINITY;
@@ -313,9 +256,7 @@ const sign = Math.sign;
 function almostEquals(x, y, epsilon) {
     return Math.abs(x - y) < epsilon;
 }
-/**
- * Implementation of the nice number algorithm used in determining where axis labels will go
- */ function niceNum(range) {
+ function niceNum(range) {
     const roundedRange = Math.round(range);
     range = almostEquals(range, roundedRange, range / 1000) ? roundedRange : range;
     const niceRange = Math.pow(10, Math.floor(log10(range)));
@@ -323,10 +264,7 @@ function almostEquals(x, y, epsilon) {
     const niceFraction = fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 5 ? 5 : 10;
     return niceFraction * niceRange;
 }
-/**
- * Returns an array of factors sorted from 1 to sqrt(value)
- * @private
- */ function _factorize(value) {
+ function _factorize(value) {
     const result = [];
     const sqrt = Math.sqrt(value);
     let i;
@@ -342,9 +280,7 @@ function almostEquals(x, y, epsilon) {
     result.sort((a, b)=>a - b).pop();
     return result;
 }
-/**
- * Verifies that attempting to coerce n to string or number won't throw a TypeError.
- */ function isNonPrimitive(n) {
+ function isNonPrimitive(n) {
     return typeof n === 'symbol' || typeof n === 'object' && n !== null && !(Symbol.toPrimitive in n || 'toString' in n || 'valueOf' in n);
 }
 function isNumber(n) {
@@ -354,9 +290,7 @@ function almostWhole(x, epsilon) {
     const rounded = Math.round(x);
     return rounded - epsilon <= x && rounded + epsilon >= x;
 }
-/**
- * @private
- */ function _setMinAndMaxByKey(array, target, property) {
+ function _setMinAndMaxByKey(array, target, property) {
     let i, ilen, value;
     for(i = 0, ilen = array.length; i < ilen; i++){
         value = array[i][property];
@@ -372,32 +306,28 @@ function toRadians(degrees) {
 function toDegrees(radians) {
     return radians * (180 / PI);
 }
-/**
- * Returns the number of decimal places
- * i.e. the number of digits after the decimal point, of the value of this Number.
- * @param x - A number.
- * @returns The number of decimal places.
- * @private
- */ function _decimalPlaces(x) {
+ function _decimalPlaces(x) {
     if (!isNumberFinite(x)) {
-        return;
+        return undefined;
     }
     let e = 1;
     let p = 0;
     while(Math.round(x * e) / e !== x){
         e *= 10;
         p++;
+        if (!isFinite(e)) {
+            return undefined;
+        }
     }
     return p;
 }
-// Gets the angle from vertical upright to the point about a centre.
 function getAngleFromPoint(centrePoint, anglePoint) {
     const distanceFromXCenter = anglePoint.x - centrePoint.x;
     const distanceFromYCenter = anglePoint.y - centrePoint.y;
     const radialDistanceFromCenter = Math.sqrt(distanceFromXCenter * distanceFromXCenter + distanceFromYCenter * distanceFromYCenter);
     let angle = Math.atan2(distanceFromYCenter, distanceFromXCenter);
     if (angle < -0.5 * PI) {
-        angle += TAU; // make sure the returned angle is in the range of (-PI/2, 3PI/2]
+        angle += TAU;
     }
     return {
         angle,
@@ -407,21 +337,13 @@ function getAngleFromPoint(centrePoint, anglePoint) {
 function distanceBetweenPoints(pt1, pt2) {
     return Math.sqrt(Math.pow(pt2.x - pt1.x, 2) + Math.pow(pt2.y - pt1.y, 2));
 }
-/**
- * Shortest distance between angles, in either direction.
- * @private
- */ function _angleDiff(a, b) {
+ function _angleDiff(a, b) {
     return (a - b + PITAU) % TAU - PI;
 }
-/**
- * Normalize angle to be between 0 and 2*PI
- * @private
- */ function _normalizeAngle(a) {
+ function _normalizeAngle(a) {
     return (a % TAU + TAU) % TAU;
 }
-/**
- * @private
- */ function _angleBetween(angle, start, end, sameAngleIsFullCircle) {
+ function _angleBetween(angle, start, end, sameAngleIsFullCircle) {
     const a = _normalizeAngle(angle);
     const s = _normalizeAngle(start);
     const e = _normalizeAngle(end);
@@ -431,45 +353,23 @@ function distanceBetweenPoints(pt1, pt2) {
     const endToAngle = _normalizeAngle(a - e);
     return a === s || a === e || sameAngleIsFullCircle && s === e || angleToStart > angleToEnd && startToAngle < endToAngle;
 }
-/**
- * Limit `value` between `min` and `max`
- * @param value
- * @param min
- * @param max
- * @private
- */ function _limitValue(value, min, max) {
+ function _limitValue(value, min, max) {
     return Math.max(min, Math.min(max, value));
 }
-/**
- * @param {number} value
- * @private
- */ function _int16Range(value) {
+ function _int16Range(value) {
     return _limitValue(value, -32768, 32767);
 }
-/**
- * @param value
- * @param start
- * @param end
- * @param [epsilon]
- * @private
- */ function _isBetween(value, start, end, epsilon = 1e-6) {
+ function _isBetween(value, start, end, epsilon = 1e-6) {
     return value >= Math.min(start, end) - epsilon && value <= Math.max(start, end) + epsilon;
 }
 
-/**
- * Converts the given font object into a CSS font string.
- * @param font - A font object.
- * @return The CSS font string. See https://developer.mozilla.org/en-US/docs/Web/CSS/font
- * @private
- */ function toFontString(font) {
+function toFontString(font) {
     if (!font || isNullOrUndef(font.size) || isNullOrUndef(font.family)) {
         return null;
     }
     return (font.style ? font.style + ' ' : '') + (font.weight ? font.weight + ' ' : '') + font.size + 'px ' + font.family;
 }
-/**
- * @private
- */ function _measureText(ctx, data, gc, longest, string) {
+ function _measureText(ctx, data, gc, longest, string) {
     let textWidth = data[string];
     if (!textWidth) {
         textWidth = data[string] = ctx.measureText(string).width;
@@ -480,9 +380,6 @@ function distanceBetweenPoints(pt1, pt2) {
     }
     return longest;
 }
-/**
- * @private
- */ // eslint-disable-next-line complexity
 function _longestText(ctx, font, arrayOfThings, cache) {
     cache = cache || {};
     let data = cache.data = cache.data || {};
@@ -499,15 +396,11 @@ function _longestText(ctx, font, arrayOfThings, cache) {
     let i, j, jlen, thing, nestedThing;
     for(i = 0; i < ilen; i++){
         thing = arrayOfThings[i];
-        // Undefined strings and arrays should not be measured
         if (thing !== undefined && thing !== null && !isArray(thing)) {
             longest = _measureText(ctx, data, gc, longest, thing);
         } else if (isArray(thing)) {
-            // if it is an array lets measure each element
-            // to do maybe simplify this function a bit so we can do this more recursively?
             for(j = 0, jlen = thing.length; j < jlen; j++){
                 nestedThing = thing[j];
-                // Undefined strings and arrays should not be measured
                 if (nestedThing !== undefined && nestedThing !== null && !isArray(nestedThing)) {
                     longest = _measureText(ctx, data, gc, longest, nestedThing);
                 }
@@ -524,37 +417,24 @@ function _longestText(ctx, font, arrayOfThings, cache) {
     }
     return longest;
 }
-/**
- * Returns the aligned pixel value to avoid anti-aliasing blur
- * @param chart - The chart instance.
- * @param pixel - A pixel value.
- * @param width - The width of the element.
- * @returns The aligned pixel value.
- * @private
- */ function _alignPixel(chart, pixel, width) {
+ function _alignPixel(chart, pixel, width) {
     const devicePixelRatio = chart.currentDevicePixelRatio;
     const halfWidth = width !== 0 ? Math.max(width / 2, 0.5) : 0;
     return Math.round((pixel - halfWidth) * devicePixelRatio) / devicePixelRatio + halfWidth;
 }
-/**
- * Clears the entire canvas.
- */ function clearCanvas(canvas, ctx) {
+ function clearCanvas(canvas, ctx) {
     if (!ctx && !canvas) {
         return;
     }
     ctx = ctx || canvas.getContext('2d');
     ctx.save();
-    // canvas.width and canvas.height do not consider the canvas transform,
-    // while clearRect does
     ctx.resetTransform();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.restore();
 }
 function drawPoint(ctx, options, x, y) {
-    // eslint-disable-next-line @typescript-eslint/no-use-before-define
     drawPointLegend(ctx, options, x, y, null);
 }
-// eslint-disable-next-line complexity
 function drawPointLegend(ctx, options, x, y, w) {
     let type, xOffset, yOffset, size, cornerRadius, width, xOffsetW, yOffsetW;
     const style = options.pointStyle;
@@ -577,7 +457,6 @@ function drawPointLegend(ctx, options, x, y, w) {
     }
     ctx.beginPath();
     switch(style){
-        // Default includes circle
         default:
             if (w) {
                 ctx.ellipse(x, y, w / 2, radius, 0, 0, TAU);
@@ -596,13 +475,6 @@ function drawPointLegend(ctx, options, x, y, w) {
             ctx.closePath();
             break;
         case 'rectRounded':
-            // NOTE: the rounded rect implementation changed to use `arc` instead of
-            // `quadraticCurveTo` since it generates better results when rect is
-            // almost a circle. 0.516 (instead of 0.5) produces results with visually
-            // closer proportion to the previous impl and it is inscribed in the
-            // circle with `radius`. For more details, see the following PRs:
-            // https://github.com/chartjs/Chart.js/issues/5597
-            // https://github.com/chartjs/Chart.js/issues/5858
             cornerRadius = radius * 0.516;
             size = radius - cornerRadius;
             xOffset = Math.cos(rad + QUARTER_PI) * size;
@@ -616,14 +488,16 @@ function drawPointLegend(ctx, options, x, y, w) {
             ctx.closePath();
             break;
         case 'rect':
-            if (!rotation) {
-                size = Math.SQRT1_2 * radius;
-                width = w ? w / 2 : size;
-                ctx.rect(x - width, y - size, 2 * width, 2 * size);
-                break;
+        case 'rectRot':
+            if (style === 'rect') {
+                if (!rotation) {
+                    size = Math.SQRT1_2 * radius;
+                    width = w ? w / 2 : size;
+                    ctx.rect(x - width, y - size, 2 * width, 2 * size);
+                    break;
+                }
+                rad += QUARTER_PI;
             }
-            rad += QUARTER_PI;
-        /* falls through */ case 'rectRot':
             xOffsetW = Math.cos(rad) * (w ? w / 2 : radius);
             xOffset = Math.cos(rad) * radius;
             yOffset = Math.sin(rad) * radius;
@@ -635,8 +509,10 @@ function drawPointLegend(ctx, options, x, y, w) {
             ctx.closePath();
             break;
         case 'crossRot':
-            rad += QUARTER_PI;
-        /* falls through */ case 'cross':
+        case 'cross':
+            if (style === 'crossRot') {
+                rad += QUARTER_PI;
+            }
             xOffsetW = Math.cos(rad) * (w ? w / 2 : radius);
             xOffset = Math.cos(rad) * radius;
             yOffset = Math.sin(rad) * radius;
@@ -684,14 +560,8 @@ function drawPointLegend(ctx, options, x, y, w) {
         ctx.stroke();
     }
 }
-/**
- * Returns true if the point is inside the rectangle
- * @param point - The point to test
- * @param area - The rectangle
- * @param margin - allowed margin
- * @private
- */ function _isPointInArea(point, area, margin) {
-    margin = margin || 0.5; // margin - default is to match rounded decimals
+ function _isPointInArea(point, area, margin) {
+    margin = margin || 0.5;
     return !area || point && point.x > area.left - margin && point.x < area.right + margin && point.y > area.top - margin && point.y < area.bottom + margin;
 }
 function clipArea(ctx, area) {
@@ -703,9 +573,7 @@ function clipArea(ctx, area) {
 function unclipArea(ctx) {
     ctx.restore();
 }
-/**
- * @private
- */ function _steppedLineTo(ctx, previous, target, flip, mode) {
+ function _steppedLineTo(ctx, previous, target, flip, mode) {
     if (!previous) {
         return ctx.lineTo(target.x, target.y);
     }
@@ -720,9 +588,7 @@ function unclipArea(ctx) {
     }
     ctx.lineTo(target.x, target.y);
 }
-/**
- * @private
- */ function _bezierCurveTo(ctx, previous, target, flip) {
+ function _bezierCurveTo(ctx, previous, target, flip) {
     if (!previous) {
         return ctx.lineTo(target.x, target.y);
     }
@@ -747,13 +613,7 @@ function setRenderOpts(ctx, opts) {
 }
 function decorateText(ctx, x, y, line, opts) {
     if (opts.strikethrough || opts.underline) {
-        /**
-     * Now that IE11 support has been dropped, we can use more
-     * of the TextMetrics object. The actual bounding boxes
-     * are unflagged in Chrome, Firefox, Edge, and Safari so they
-     * can be safely used.
-     * See https://developer.mozilla.org/en-US/docs/Web/API/TextMetrics#Browser_compatibility
-     */ const metrics = ctx.measureText(line);
+ const metrics = ctx.measureText(line);
         const left = x - metrics.actualBoundingBoxLeft;
         const right = x + metrics.actualBoundingBoxRight;
         const top = y - metrics.actualBoundingBoxAscent;
@@ -773,9 +633,7 @@ function drawBackdrop(ctx, opts) {
     ctx.fillRect(opts.left, opts.top, opts.width, opts.height);
     ctx.fillStyle = oldColor;
 }
-/**
- * Render text onto the canvas
- */ function renderText(ctx, text, x, y, font, opts = {}) {
+ function renderText(ctx, text, x, y, font, opts = {}) {
     const lines = isArray(text) ? text : [
         text
     ];
@@ -804,38 +662,25 @@ function drawBackdrop(ctx, opts) {
     }
     ctx.restore();
 }
-/**
- * Add a path of a rectangle with rounded corners to the current sub-path
- * @param ctx - Context
- * @param rect - Bounding rect
- */ function addRoundedRectPath(ctx, rect) {
+ function addRoundedRectPath(ctx, rect) {
     const { x, y, w, h, radius } = rect;
-    // top left arc
     ctx.arc(x + radius.topLeft, y + radius.topLeft, radius.topLeft, 1.5 * PI, PI, true);
-    // line from top left to bottom left
     ctx.lineTo(x, y + h - radius.bottomLeft);
-    // bottom left arc
     ctx.arc(x + radius.bottomLeft, y + h - radius.bottomLeft, radius.bottomLeft, PI, HALF_PI, true);
-    // line from bottom left to bottom right
     ctx.lineTo(x + w - radius.bottomRight, y + h);
-    // bottom right arc
     ctx.arc(x + w - radius.bottomRight, y + h - radius.bottomRight, radius.bottomRight, HALF_PI, 0, true);
-    // line from bottom right to top right
     ctx.lineTo(x + w, y + radius.topRight);
-    // top right arc
     ctx.arc(x + w - radius.topRight, y + radius.topRight, radius.topRight, 0, -HALF_PI, true);
-    // line from top right to top left
     ctx.lineTo(x + radius.topLeft, y);
 }
 
 function _lookup(table, value, cmp) {
-    cmp = cmp || ((index)=>table[index] < value);
     let hi = table.length - 1;
     let lo = 0;
-    let mid;
     while(hi - lo > 1){
-        mid = lo + hi >> 1;
-        if (cmp(mid)) {
+        const mid = lo + hi >> 1;
+        const below = cmp ? cmp(mid) : table[mid] < value;
+        if (below) {
             lo = mid;
         } else {
             hi = mid;
@@ -846,31 +691,40 @@ function _lookup(table, value, cmp) {
         hi
     };
 }
-/**
- * Binary search
- * @param table - the table search. must be sorted!
- * @param key - property name for the value in each entry
- * @param value - value to find
- * @param last - lookup last index
- * @private
- */ const _lookupByKey = (table, key, value, last)=>_lookup(table, value, last ? (index)=>{
-        const ti = table[index][key];
-        return ti < value || ti === value && table[index + 1][key] === value;
-    } : (index)=>table[index][key] < value);
-/**
- * Reverse binary search
- * @param table - the table search. must be sorted!
- * @param key - property name for the value in each entry
- * @param value - value to find
- * @private
- */ const _rlookupByKey = (table, key, value)=>_lookup(table, value, (index)=>table[index][key] >= value);
-/**
- * Return subset of `values` between `min` and `max` inclusive.
- * Values are assumed to be in sorted order.
- * @param values - sorted array of values
- * @param min - min value
- * @param max - max value
- */ function _filterBetween(values, min, max) {
+ function _lookupByKey(table, key, value, last) {
+    let hi = table.length - 1;
+    let lo = 0;
+    while(hi - lo > 1){
+        const mid = lo + hi >> 1;
+        const v = table[mid][key];
+        if (v < value || last && v === value && table[mid + 1][key] === value) {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    return {
+        lo,
+        hi
+    };
+}
+ function _rlookupByKey(table, key, value) {
+    let hi = table.length - 1;
+    let lo = 0;
+    while(hi - lo > 1){
+        const mid = lo + hi >> 1;
+        if (table[mid][key] >= value) {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    return {
+        lo,
+        hi
+    };
+}
+ function _filterBetween(values, min, max) {
     let start = 0;
     let end = values.length;
     while(start < end && values[start] < min){
@@ -888,6 +742,32 @@ const arrayEvents = [
     'splice',
     'unshift'
 ];
+function applySplice(array, base, args) {
+    const length = array.length;
+    const start = args[0];
+    const normalizeStart = ()=>{
+        const relative = Math.trunc(+start) || 0;
+        args[0] = relative < 0 ? Math.max(length + relative, 0) : Math.min(relative, length);
+        return args[0];
+    };
+    const native = base === Array.prototype.splice;
+    if (native && start !== null && (typeof start === 'object' || typeof start === 'function')) {
+        args[0] = {
+            valueOf: normalizeStart
+        };
+    } else {
+        normalizeStart();
+    }
+    if (!native) {
+        const remaining = length - args[0];
+        args[1] = args.length === 1 ? remaining : Math.min(Math.max(Math.trunc(+args[1]) || 0, 0), remaining);
+    }
+    const removed = base.apply(array, args);
+    if (native) {
+        args[1] = removed.length;
+    }
+    return removed;
+}
 function listenArrayEvents(array, listener) {
     if (array._chartjs) {
         array._chartjs.listeners.push(listener);
@@ -909,7 +789,7 @@ function listenArrayEvents(array, listener) {
             configurable: true,
             enumerable: false,
             value (...args) {
-                const res = base.apply(this, args);
+                const res = key === 'splice' && args.length ? applySplice(this, base, args) : base.apply(this, args);
                 array._chartjs.listeners.forEach((object)=>{
                     if (typeof object[method] === 'function') {
                         object[method](...args);
@@ -938,9 +818,7 @@ function unlistenArrayEvents(array, listener) {
     });
     delete array._chartjs;
 }
-/**
- * @param items
- */ function _arrayUnique(items) {
+ function _arrayUnique(items) {
     const set = new Set(items);
     if (set.size === items.length) {
         return items;
@@ -948,16 +826,7 @@ function unlistenArrayEvents(array, listener) {
     return Array.from(set);
 }
 
-/**
- * Creates a Proxy for resolving raw values for options.
- * @param scopes - The option scopes to look for values, in resolution order
- * @param prefixes - The prefixes for values, in resolution order.
- * @param rootScopes - The root option scopes
- * @param fallback - Parent scopes fallback
- * @param getTarget - callback for getting the target for changed values
- * @returns Proxy
- * @private
- */ function _createResolver(scopes, prefixes = [
+function _createResolver(scopes, prefixes = [
     ''
 ], rootScopes, fallback, getTarget = ()=>scopes[0]) {
     const finalRootScopes = rootScopes || scopes;
@@ -977,58 +846,39 @@ function unlistenArrayEvents(array, listener) {
             ], prefixes, finalRootScopes, fallback)
     };
     return new Proxy(cache, {
-        /**
-     * A trap for the delete operator.
-     */ deleteProperty (target, prop) {
-            delete target[prop]; // remove from cache
-            delete target._keys; // remove cached keys
-            delete scopes[0][prop]; // remove from top level scope
+ deleteProperty (target, prop) {
+            delete target[prop];
+            delete target._keys;
+            delete scopes[0][prop];
             return true;
         },
-        /**
-     * A trap for getting property values.
-     */ get (target, prop) {
-            return _cached(target, prop, ()=>_resolveWithPrefixes(prop, prefixes, scopes, target));
+ get (target, prop) {
+            if (_isCached(target, prop)) {
+                return target[prop];
+            }
+            return _cache(target, prop, _resolveWithPrefixes(prop, prefixes, scopes, target));
         },
-        /**
-     * A trap for Object.getOwnPropertyDescriptor.
-     * Also used by Object.hasOwnProperty.
-     */ getOwnPropertyDescriptor (target, prop) {
+ getOwnPropertyDescriptor (target, prop) {
             return Reflect.getOwnPropertyDescriptor(target._scopes[0], prop);
         },
-        /**
-     * A trap for Object.getPrototypeOf.
-     */ getPrototypeOf () {
+ getPrototypeOf () {
             return Reflect.getPrototypeOf(scopes[0]);
         },
-        /**
-     * A trap for the in operator.
-     */ has (target, prop) {
+ has (target, prop) {
             return getKeysFromAllScopes(target).includes(prop);
         },
-        /**
-     * A trap for Object.getOwnPropertyNames and Object.getOwnPropertySymbols.
-     */ ownKeys (target) {
+ ownKeys (target) {
             return getKeysFromAllScopes(target);
         },
-        /**
-     * A trap for setting property values.
-     */ set (target, prop, value) {
+ set (target, prop, value) {
             const storage = target._storage || (target._storage = getTarget());
-            target[prop] = storage[prop] = value; // set to top level scope + cache
-            delete target._keys; // remove cached keys
+            target[prop] = storage[prop] = value;
+            delete target._keys;
             return true;
         }
     });
 }
-/**
- * Returns an Proxy for resolving option values with context.
- * @param proxy - The Proxy returned by `_createResolver`
- * @param context - Context object for scriptable/indexable options
- * @param subProxy - The proxy provided for scriptable options
- * @param descriptorDefaults - Defaults for descriptors
- * @private
- */ function _attachContext(proxy, context, subProxy, descriptorDefaults) {
+ function _attachContext(proxy, context, subProxy, descriptorDefaults) {
     const cache = {
         _cacheable: false,
         _proxy: proxy,
@@ -1036,58 +886,44 @@ function unlistenArrayEvents(array, listener) {
         _subProxy: subProxy,
         _stack: new Set(),
         _descriptors: _descriptors(proxy, descriptorDefaults),
-        setContext: (ctx)=>_attachContext(proxy, ctx, subProxy, descriptorDefaults),
-        override: (scope)=>_attachContext(proxy.override(scope), context, subProxy, descriptorDefaults)
+        setContext: (ctx)=>_attachContext(proxy, ctx, subProxy && subProxy.setContext(ctx), descriptorDefaults),
+        override: (scope)=>_attachContext(proxy.override(scope), context, subProxy && subProxy.override(scope), descriptorDefaults)
     };
     return new Proxy(cache, {
-        /**
-     * A trap for the delete operator.
-     */ deleteProperty (target, prop) {
-            delete target[prop]; // remove from cache
-            delete proxy[prop]; // remove from proxy
+ deleteProperty (target, prop) {
+            delete target[prop];
+            delete proxy[prop];
             return true;
         },
-        /**
-     * A trap for getting property values.
-     */ get (target, prop, receiver) {
-            return _cached(target, prop, ()=>_resolveWithContext(target, prop, receiver));
+ get (target, prop, receiver) {
+            if (_isCached(target, prop)) {
+                return target[prop];
+            }
+            return _cache(target, prop, _resolveWithContext(target, prop, receiver));
         },
-        /**
-     * A trap for Object.getOwnPropertyDescriptor.
-     * Also used by Object.hasOwnProperty.
-     */ getOwnPropertyDescriptor (target, prop) {
+ getOwnPropertyDescriptor (target, prop) {
             return target._descriptors.allKeys ? Reflect.has(proxy, prop) ? {
                 enumerable: true,
                 configurable: true
             } : undefined : Reflect.getOwnPropertyDescriptor(proxy, prop);
         },
-        /**
-     * A trap for Object.getPrototypeOf.
-     */ getPrototypeOf () {
+ getPrototypeOf () {
             return Reflect.getPrototypeOf(proxy);
         },
-        /**
-     * A trap for the in operator.
-     */ has (target, prop) {
+ has (_target, prop) {
             return Reflect.has(proxy, prop);
         },
-        /**
-     * A trap for Object.getOwnPropertyNames and Object.getOwnPropertySymbols.
-     */ ownKeys () {
+ ownKeys () {
             return Reflect.ownKeys(proxy);
         },
-        /**
-     * A trap for setting property values.
-     */ set (target, prop, value) {
-            proxy[prop] = value; // set to proxy
-            delete target[prop]; // remove from cache
+ set (target, prop, value) {
+            proxy[prop] = value;
+            delete target[prop];
             return true;
         }
     });
 }
-/**
- * @private
- */ function _descriptors(proxy, defaults = {
+ function _descriptors(proxy, defaults = {
     scriptable: true,
     indexable: true
 }) {
@@ -1102,19 +938,16 @@ function unlistenArrayEvents(array, listener) {
 }
 const readKey = (prefix, name)=>prefix ? prefix + _capitalize(name) : name;
 const needsSubResolver = (prop, value)=>isObject(value) && prop !== 'adapters' && (Object.getPrototypeOf(value) === null || value.constructor === Object);
-function _cached(target, prop, resolve) {
-    if (Object.prototype.hasOwnProperty.call(target, prop) || prop === 'constructor') {
-        return target[prop];
-    }
-    const value = resolve();
-    // cache the resolved value
+function _isCached(target, prop) {
+    return Object.prototype.hasOwnProperty.call(target, prop) || prop === 'constructor';
+}
+function _cache(target, prop, value) {
     target[prop] = value;
     return value;
 }
 function _resolveWithContext(target, prop, receiver) {
     const { _proxy, _context, _subProxy, _descriptors: descriptors } = target;
-    let value = _proxy[prop]; // resolve from proxy
-    // resolve with context
+    let value = _proxy[prop];
     if (isFunction(value) && descriptors.isScriptable(prop)) {
         value = _resolveScriptable(prop, value, target, receiver);
     }
@@ -1122,7 +955,6 @@ function _resolveWithContext(target, prop, receiver) {
         value = _resolveArray(prop, value, target, descriptors.isIndexable);
     }
     if (needsSubResolver(prop, value)) {
-        // if the resolved value is an object, create a sub resolver for it
         value = _attachContext(value, _context, _subProxy && _subProxy[prop], descriptors);
     }
     return value;
@@ -1136,23 +968,21 @@ function _resolveScriptable(prop, getValue, target, receiver) {
     let value = getValue(_context, _subProxy || receiver);
     _stack.delete(prop);
     if (needsSubResolver(prop, value)) {
-        // When scriptable option returns an object, create a resolver on that.
         value = createSubResolver(_proxy._scopes, _proxy, prop, value);
     }
     return value;
 }
 function _resolveArray(prop, value, target, isIndexable) {
-    const { _proxy, _context, _subProxy, _descriptors: descriptors } = target;
+    const { _proxy, _context, _descriptors: descriptors } = target;
     if (typeof _context.index !== 'undefined' && isIndexable(prop)) {
         return value[_context.index % value.length];
     } else if (isObject(value[0])) {
-        // Array of objects, return array or resolvers
         const arr = value;
         const scopes = _proxy._scopes.filter((s)=>s !== arr);
         value = [];
         for (const item of arr){
             const resolver = createSubResolver(scopes, _proxy, prop, item);
-            value.push(_attachContext(resolver, _context, _subProxy && _subProxy[prop], descriptors));
+            value.push(_attachContext(resolver, _context, undefined, descriptors));
         }
     }
     return value;
@@ -1164,17 +994,16 @@ const getScope$1 = (key, parent)=>key === true ? parent : typeof key === 'string
 function addScopes(set, parentScopes, key, parentFallback, value) {
     for (const parent of parentScopes){
         const scope = getScope$1(key, parent);
+        if (isArray(scope)) {
+            continue;
+        }
         if (scope) {
             set.add(scope);
             const fallback = resolveFallback(scope._fallback, key, value);
             if (typeof fallback !== 'undefined' && fallback !== key && fallback !== parentFallback) {
-                // When we reach the descriptor that defines a new _fallback, return that.
-                // The fallback will resume to that new scope.
                 return fallback;
             }
         } else if (scope === false && typeof parentFallback !== 'undefined' && key !== parentFallback) {
-            // Fallback to `false` results to `false`, when falling back to different key.
-            // For example `interaction` from `hover` or `plugins.tooltip` and `animation` from `animations`
             return null;
         }
     }
@@ -1216,7 +1045,6 @@ function subGetTarget(resolver, prop, value) {
     }
     const target = parent[prop];
     if (isArray(target) && isObject(value)) {
-        // For array of objects, the object is used to store updated values
         return value;
     }
     return target || {};
@@ -1276,9 +1104,6 @@ const EPSILON = Number.EPSILON || 1e-14;
 const getPoint = (points, i)=>i < points.length && !points[i].skip && points[i];
 const getValueAxis = (indexAxis)=>indexAxis === 'x' ? 'y' : 'x';
 function splineCurve(firstPoint, middlePoint, afterPoint, t) {
-    // Props to Rob Spencer at scaled innovation for his post on splining between points
-    // http://scaledinnovation.com/analytics/splines/aboutSplines.html
-    // This function must also respect "skipped" points
     const previous = firstPoint.skip ? middlePoint : firstPoint;
     const current = middlePoint;
     const next = afterPoint.skip ? middlePoint : afterPoint;
@@ -1286,10 +1111,9 @@ function splineCurve(firstPoint, middlePoint, afterPoint, t) {
     const d12 = distanceBetweenPoints(next, current);
     let s01 = d01 / (d01 + d12);
     let s12 = d12 / (d01 + d12);
-    // If all points are the same, s01 & s02 will be inf
     s01 = isNaN(s01) ? 0 : s01;
     s12 = isNaN(s12) ? 0 : s12;
-    const fa = t * s01; // scaling factor for triangle Ta
+    const fa = t * s01;
     const fb = t * s12;
     return {
         previous: {
@@ -1302,9 +1126,7 @@ function splineCurve(firstPoint, middlePoint, afterPoint, t) {
         }
     };
 }
-/**
- * Adjust tangents to ensure monotonic properties
- */ function monotoneAdjust(points, deltaK, mK) {
+ function monotoneAdjust(points, deltaK, mK) {
     const pointsLen = points.length;
     let alphaK, betaK, tauK, squaredMagnitude, pointCurrent;
     let pointAfter = getPoint(points, 0);
@@ -1355,17 +1177,11 @@ function monotoneCompute(points, mK, indexAxis = 'x') {
         }
     }
 }
-/**
- * This function calculates Bézier control points in a similar way than |splineCurve|,
- * but preserves monotonicity of the provided data and ensures no local extremums are added
- * between the dataset discrete points due to the interpolation.
- * See : https://en.wikipedia.org/wiki/Monotone_cubic_interpolation
- */ function splineCurveMonotone(points, indexAxis = 'x') {
+ function splineCurveMonotone(points, indexAxis = 'x') {
     const valueAxis = getValueAxis(indexAxis);
     const pointsLen = points.length;
     const deltaK = Array(pointsLen).fill(0);
     const mK = Array(pointsLen);
-    // Calculate slopes (deltaK) and initialize tangents (mK)
     let i, pointBefore, pointCurrent;
     let pointAfter = getPoint(points, 0);
     for(i = 0; i < pointsLen; ++i){
@@ -1377,7 +1193,6 @@ function monotoneCompute(points, mK, indexAxis = 'x') {
         }
         if (pointAfter) {
             const slopeDelta = pointAfter[indexAxis] - pointCurrent[indexAxis];
-            // In the case of two points that appear at the same x pixel, slopeDeltaX is 0
             deltaK[i] = slopeDelta !== 0 ? (pointAfter[valueAxis] - pointCurrent[valueAxis]) / slopeDelta : 0;
         }
         mK[i] = !pointBefore ? deltaK[i] : !pointAfter ? deltaK[i - 1] : sign(deltaK[i - 1]) !== sign(deltaK[i]) ? 0 : (deltaK[i - 1] + deltaK[i]) / 2;
@@ -1409,11 +1224,8 @@ function capBezierPoints(points, area) {
         }
     }
 }
-/**
- * @private
- */ function _updateBezierControlPoints(points, options, area, loop, indexAxis) {
+ function _updateBezierControlPoints(points, options, area, loop, indexAxis) {
     let i, ilen, point, controlPoints;
-    // Only consider points that are drawn in case the spanGaps option is used
     if (options.spanGaps) {
         points = points.filter((pt)=>!pt.skip);
     }
@@ -1436,29 +1248,21 @@ function capBezierPoints(points, area) {
     }
 }
 
-/**
- * @private
- */ function _isDomSupported() {
+function _isDomSupported() {
     return typeof window !== 'undefined' && typeof document !== 'undefined';
 }
-/**
- * @private
- */ function _getParentNode(domNode) {
+ function _getParentNode(domNode) {
     let parent = domNode.parentNode;
     if (parent && parent.toString() === '[object ShadowRoot]') {
         parent = parent.host;
     }
     return parent;
 }
-/**
- * convert max-width/max-height values that may be percentages into a number
- * @private
- */ function parseMaxStyle(styleValue, node, parentProperty) {
+ function parseMaxStyle(styleValue, node, parentProperty) {
     let valueInPixels;
     if (typeof styleValue === 'string') {
         valueInPixels = parseInt(styleValue, 10);
         if (styleValue.indexOf('%') !== -1) {
-            // percentage * size in dimension
             valueInPixels = valueInPixels / 100 * node.parentNode[parentProperty];
         }
     } else {
@@ -1466,9 +1270,14 @@ function capBezierPoints(points, area) {
     }
     return valueInPixels;
 }
-const getComputedStyle = (element)=>element.ownerDocument.defaultView.getComputedStyle(element, null);
+const noStyle = {};
+const getComputedStyle = (element)=>{
+    const view = element.ownerDocument.defaultView;
+    return view ? view.getComputedStyle(element, null) : noStyle;
+};
 function getStyle(el, property) {
-    return getComputedStyle(el).getPropertyValue(property);
+    const style = getComputedStyle(el);
+    return style === noStyle ? '' : style.getPropertyValue(property);
 }
 const positions = [
     'top',
@@ -1488,11 +1297,7 @@ function getPositionedStyle(styles, style, suffix) {
     return result;
 }
 const useOffsetPos = (x, y, target)=>(x > 0 || y > 0) && (!target || !target.shadowRoot);
-/**
- * @param e
- * @param canvas
- * @returns Canvas position
- */ function getCanvasPosition(e, canvas) {
+ function getCanvasPosition(e, canvas) {
     const touches = e.touches;
     const source = touches && touches.length ? touches[0] : e;
     const { offsetX, offsetY } = source;
@@ -1513,12 +1318,7 @@ const useOffsetPos = (x, y, target)=>(x > 0 || y > 0) && (!target || !target.sha
         box
     };
 }
-/**
- * Gets an event's x, y coordinates, relative to the chart area
- * @param event
- * @param chart
- * @returns x and y coordinates of the event
- */ function getRelativePosition(event, chart) {
+ function getRelativePosition(event, chart) {
     if ('native' in event) {
         return event;
     }
@@ -1548,7 +1348,7 @@ function getContainerSize(canvas, width, height) {
             width = canvas.clientWidth;
             height = canvas.clientHeight;
         } else {
-            const rect = container.getBoundingClientRect(); // this is the border box of the container
+            const rect = container.getBoundingClientRect();
             const containerStyle = getComputedStyle(container);
             const containerBorder = getPositionedStyle(containerStyle, 'border', 'width');
             const containerPadding = getPositionedStyle(containerStyle, 'padding');
@@ -1566,12 +1366,7 @@ function getContainerSize(canvas, width, height) {
     };
 }
 const round1 = (v)=>Math.round(v * 10) / 10;
-/**
- * Measures the content height the container has when the canvas is `height` pixels high.
- * A container that takes its height from its content grows with the canvas, one with a
- * height of its own does not. The canvas is restored before returning, and because it is
- * only made higher, the document never gets shorter while measuring.
- */ function getContainerHeightFor(canvas, height) {
+ function getContainerHeightFor(canvas, height) {
     const container = _getParentNode(canvas);
     const canvasStyle = canvas.style;
     if (!container || !canvasStyle) {
@@ -1587,7 +1382,6 @@ const round1 = (v)=>Math.round(v * 10) / 10;
     canvasStyle.height = previousHeight;
     return isNaN(containerHeight) ? undefined : containerHeight;
 }
-// eslint-disable-next-line complexity
 function getMaximumSize(canvas, bbWidth, bbHeight, aspectRatio) {
     const style = getComputedStyle(canvas);
     const margins = getPositionedStyle(style, 'margin');
@@ -1606,16 +1400,10 @@ function getMaximumSize(canvas, bbWidth, bbHeight, aspectRatio) {
     width = round1(Math.min(width, maxWidth, containerSize.maxWidth));
     height = round1(Math.min(height, maxHeight, containerSize.maxHeight));
     if (width && !height) {
-        // https://github.com/chartjs/Chart.js/issues/4659
-        // If the canvas has width, but no height, default to aspectRatio of 2 (canvas default)
         height = round1(width / 2);
     }
     const maintainHeight = bbWidth !== undefined || bbHeight !== undefined;
     if (maintainHeight && aspectRatio && containerSize.height && height > containerSize.height) {
-        // The container is lower than the chart would be. That only limits the chart when the
-        // container does not grow with the canvas: the height of a container sized by its
-        // content is the previous height of the canvas, which would keep the chart from ever
-        // growing back (https://github.com/chartjs/Chart.js/issues/11005).
         const available = getContainerHeightFor(canvas, height);
         if (available === undefined) {
             height = containerSize.height;
@@ -1630,21 +1418,13 @@ function getMaximumSize(canvas, bbWidth, bbHeight, aspectRatio) {
         height
     };
 }
-/**
- * @param chart
- * @param forceRatio
- * @param forceStyle
- * @returns True if the canvas context size or transformation has changed.
- */ function retinaScale(chart, forceRatio, forceStyle) {
+ function retinaScale(chart, forceRatio, forceStyle) {
     const pixelRatio = forceRatio || 1;
     const deviceHeight = round1(chart.height * pixelRatio);
     const deviceWidth = round1(chart.width * pixelRatio);
     chart.height = round1(chart.height);
     chart.width = round1(chart.width);
     const canvas = chart.canvas;
-    // If no style has been set on the canvas, the render size is used as display size,
-    // making the chart visually bigger, so let's enforce it to the "correct" values.
-    // See https://github.com/chartjs/Chart.js/issues/3575
     if (canvas.style && (forceStyle || !canvas.style.height && !canvas.style.width)) {
         canvas.style.height = `${chart.height}px`;
         canvas.style.width = `${chart.width}px`;
@@ -1660,11 +1440,7 @@ function getMaximumSize(canvas, bbWidth, bbHeight, aspectRatio) {
     }
     return false;
 }
-/**
- * Detects support for options object argument in addEventListener.
- * https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener#Safely_detecting_option_support
- * @private
- */ const supportsEventListenerOptions = function() {
+ const supportsEventListenerOptions = function() {
     let passiveSupported = false;
     try {
         const options = {
@@ -1678,19 +1454,10 @@ function getMaximumSize(canvas, bbWidth, bbHeight, aspectRatio) {
             window.removeEventListener('test', null, options);
         }
     } catch (e) {
-    // continue regardless of error
     }
     return passiveSupported;
 }();
-/**
- * The "used" size is the final value of a dimension property after all calculations have
- * been performed. This method uses the computed style of `element` but returns undefined
- * if the computed style is not expressed in pixels. That can happen in some cases where
- * `element` has a size relative to its parent and this last one is not yet displayed,
- * for example because of `display: none` on a parent node.
- * @see https://developer.mozilla.org/en-US/docs/Web/CSS/used_value
- * @returns Size in pixels or undefined if unknown.
- */ function readUsedSize(element, property) {
+ function readUsedSize(element, property) {
     const value = getStyle(element, property);
     const matches = value && value.match(/^(\d+)(\.\d+)?px$/);
     return matches ? +matches[1] : undefined;
@@ -1699,11 +1466,7 @@ function getMaximumSize(canvas, bbWidth, bbHeight, aspectRatio) {
 const atEdge = (t)=>t === 0 || t === 1;
 const elasticIn = (t, s, p)=>-(Math.pow(2, 10 * (t -= 1)) * Math.sin((t - s) * TAU / p));
 const elasticOut = (t, s, p)=>Math.pow(2, -10 * t) * Math.sin((t - s) * TAU / p) + 1;
-/**
- * Easing functions adapted from Robert Penner's easing equations.
- * @namespace Chart.helpers.easing.effects
- * @see http://www.robertpenner.com/easing/
- */ const effects = {
+ const effects = {
     linear: (t)=>t,
     easeInQuad: (t)=>t * t,
     easeOutQuad: (t)=>-t * (t - 2),
@@ -1769,9 +1532,7 @@ const elasticOut = (t, s, p)=>Math.pow(2, -10 * t) * Math.sin((t - s) * TAU / p)
 function fontString(pixelSize, fontStyle, fontFamily) {
     return fontStyle + ' ' + pixelSize + 'px ' + fontFamily;
 }
-/**
-* Request animation polyfill
-*/ const requestAnimFrame = function() {
+ const requestAnimFrame = function() {
     if (typeof window === 'undefined') {
         return function(callback) {
             return callback();
@@ -1779,14 +1540,10 @@ function fontString(pixelSize, fontStyle, fontFamily) {
     }
     return window.requestAnimationFrame;
 }();
-/**
- * Throttles calling `fn` once per animation frame
- * Latest arguments are used on the actual call
- */ function throttled(fn, thisArg) {
+ function throttled(fn, thisArg) {
     let argsToUse = [];
     let ticking = false;
     return function(...args) {
-        // Save the args for use later
         argsToUse = args;
         if (!ticking) {
             ticking = true;
@@ -1797,11 +1554,9 @@ function fontString(pixelSize, fontStyle, fontFamily) {
         }
     };
 }
-/**
- * Debounces calling `fn` for `delay` ms
- */ function debounce(fn, delay) {
+ function debounce(fn, delay) {
     let timeout;
-    return function(...args) {
+    const debounced = function(...args) {
         if (delay) {
             clearTimeout(timeout);
             timeout = setTimeout(fn, delay, ...args);
@@ -1810,26 +1565,16 @@ function fontString(pixelSize, fontStyle, fontFamily) {
         }
         return delay;
     };
+    debounced.cancel = ()=>clearTimeout(timeout);
+    return debounced;
 }
-/**
- * Converts 'start' to 'left', 'end' to 'right' and others to 'center'
- * @private
- */ const _toLeftRightCenter = (align)=>align === 'start' ? 'left' : align === 'end' ? 'right' : 'center';
-/**
- * Returns `start`, `end` or `(start + end) / 2` depending on `align`. Defaults to `center`
- * @private
- */ const _alignStartEnd = (align, start, end)=>align === 'start' ? start : align === 'end' ? end : (start + end) / 2;
-/**
- * Returns `left`, `right` or `(left + right) / 2` depending on `align`. Defaults to `left`
- * @private
- */ const _textX = (align, left, right, rtl)=>{
+ const _toLeftRightCenter = (align)=>align === 'start' ? 'left' : align === 'end' ? 'right' : 'center';
+ const _alignStartEnd = (align, start, end)=>align === 'start' ? start : align === 'end' ? end : (start + end) / 2;
+ const _textX = (align, left, right, rtl)=>{
     const check = rtl ? 'left' : 'right';
     return align === check ? right : align === 'center' ? (left + right) / 2 : left;
 };
-/**
- * Return start and count of visible points.
- * @private
- */ function _getStartAndCountOfVisiblePoints(meta, points, animationsDisabled) {
+ function _getStartAndCountOfVisiblePoints(meta, points, animationsDisabled) {
     const pointCount = points.length;
     let start = 0;
     let count = pointCount;
@@ -1839,8 +1584,8 @@ function fontString(pixelSize, fontStyle, fontFamily) {
         const axis = iScale.axis;
         const { min, max, minDefined, maxDefined } = iScale.getUserBounds();
         if (minDefined) {
-            start = Math.min(// @ts-expect-error Need to type _parsed
-            _lookupByKey(_parsed, axis, min).lo, // @ts-expect-error Need to fix types on _lookupByKey
+            start = Math.min(
+            _lookupByKey(_parsed, axis, min).lo,
             animationsDisabled ? pointCount : _lookupByKey(points, axis, iScale.getPixelForValue(min)).lo);
             if (spanGaps) {
                 const distanceToDefinedLo = _parsed.slice(0, start + 1).reverse().findIndex((point)=>!isNullOrUndef(point[vScale.axis]));
@@ -1849,8 +1594,8 @@ function fontString(pixelSize, fontStyle, fontFamily) {
             start = _limitValue(start, 0, pointCount - 1);
         }
         if (maxDefined) {
-            let end = Math.max(// @ts-expect-error Need to type _parsed
-            _lookupByKey(_parsed, iScale.axis, max, true).hi + 1, // @ts-expect-error Need to fix types on _lookupByKey
+            let end = Math.max(
+            _lookupByKey(_parsed, iScale.axis, max, true).hi + 1,
             animationsDisabled ? 0 : _lookupByKey(points, axis, iScale.getPixelForValue(max), true).hi + 1);
             if (spanGaps) {
                 const distanceToDefinedHi = _parsed.slice(end - 1).findIndex((point)=>!isNullOrUndef(point[vScale.axis]));
@@ -1866,12 +1611,7 @@ function fontString(pixelSize, fontStyle, fontFamily) {
         count
     };
 }
-/**
- * Checks if the scale ranges have changed.
- * @param {object} meta - dataset meta.
- * @returns {boolean}
- * @private
- */ function _scaleRangesChanged(meta) {
+ function _scaleRangesChanged(meta) {
     const { xScale, yScale, _scaleRanges } = meta;
     const newRanges = {
         xmin: xScale.min,
@@ -1888,25 +1628,19 @@ function fontString(pixelSize, fontStyle, fontFamily) {
     return changed;
 }
 
-/**
- * @private
- */ function _pointInLine(p1, p2, t, mode) {
+function _pointInLine(p1, p2, t, _mode) {
     return {
         x: p1.x + t * (p2.x - p1.x),
         y: p1.y + t * (p2.y - p1.y)
     };
 }
-/**
- * @private
- */ function _steppedInterpolation(p1, p2, t, mode) {
+ function _steppedInterpolation(p1, p2, t, mode) {
     return {
         x: p1.x + t * (p2.x - p1.x),
         y: mode === 'middle' ? t < 0.5 ? p1.y : p2.y : mode === 'after' ? t < 1 ? p1.y : p2.y : t > 0 ? p2.y : p1.y
     };
 }
-/**
- * @private
- */ function _bezierInterpolation(p1, p2, t, mode) {
+ function _bezierInterpolation(p1, p2, t, _mode) {
     const cp1 = {
         x: p1.cp2x,
         y: p1.cp2y
@@ -2172,22 +1906,45 @@ function applyScaleDefaults(defaults) {
 
 const overrides = Object.create(null);
 const descriptors = Object.create(null);
- function getScope(node, key) {
-    if (!key) {
-        return node;
+const UNSAFE_KEYS = [
+    '__proto__',
+    'prototype',
+    'constructor'
+];
+ function assertOwnOrNew(node, key, path) {
+    if (UNSAFE_KEYS.includes(key) || node && !_hasOwn(node, key) && key in Object(node)) {
+        throw new Error(`Invalid defaults scope: ${path}`);
     }
-    const keys = key.split('.');
-    for(let i = 0, n = keys.length; i < n; ++i){
-        const k = keys[i];
+}
+ function assertPath(node, keys, path) {
+    for (const key of keys){
+        assertOwnOrNew(node, key, path);
+        node = node && node[key];
+    }
+}
+const splitScope = (scope)=>scope ? scope.split('.') : [];
+function getScope(node, key) {
+    const keys = splitScope(key);
+    assertPath(node, keys, key);
+    for (const k of keys){
         node = node[k] || (node[k] = Object.create(null));
     }
     return node;
 }
+ function skipInherited(key, target, source, options) {
+    if (_hasOwn(target, key) || !(key in target)) {
+        _merger(key, target, source, options);
+    }
+}
 function set(root, scope, values) {
     if (typeof scope === 'string') {
-        return merge(getScope(root, scope), values);
+        return merge(getScope(root, scope), values, {
+            merger: skipInherited
+        });
     }
-    return merge(getScope(root, ''), scope);
+    return merge(getScope(root, ''), scope, {
+        merger: skipInherited
+    });
 }
  class Defaults {
     constructor(_descriptors, _appliers){
@@ -2213,9 +1970,9 @@ function set(root, scope, values) {
             weight: null
         };
         this.hover = {};
-        this.hoverBackgroundColor = (ctx, options)=>getHoverColor(options.backgroundColor);
-        this.hoverBorderColor = (ctx, options)=>getHoverColor(options.borderColor);
-        this.hoverColor = (ctx, options)=>getHoverColor(options.color);
+        this.hoverBackgroundColor = (_ctx, options)=>getHoverColor(options.backgroundColor);
+        this.hoverBorderColor = (_ctx, options)=>getHoverColor(options.borderColor);
+        this.hoverColor = (_ctx, options)=>getHoverColor(options.color);
         this.indexAxis = 'x';
         this.interaction = {
             mode: 'nearest',
@@ -2235,22 +1992,42 @@ function set(root, scope, values) {
         this.describe(_descriptors);
         this.apply(_appliers);
     }
- set(scope, values) {
+    set(scope, values) {
         return set(this, scope, values);
     }
- get(scope) {
+    get(scope) {
         return getScope(this, scope);
     }
- describe(scope, values) {
+    describe(scope, values) {
         return set(descriptors, scope, values);
     }
     override(scope, values) {
         return set(overrides, scope, values);
     }
  route(scope, name, targetScope, targetName) {
+        const privateName = '_' + name;
+        const paths = [
+            splitScope(scope).concat(name),
+            splitScope(scope).concat(privateName),
+            splitScope(targetScope).concat(targetName)
+        ];
+        paths.forEach((keys)=>assertPath(this, keys, keys.join('.')));
         const scopeObject = getScope(this, scope);
         const targetScopeObject = getScope(this, targetScope);
-        const privateName = '_' + name;
+        const get = function() {
+            const local = this[privateName];
+            const target = targetScopeObject[targetName];
+            if (isObject(local)) {
+                return Object.assign({}, target, local);
+            }
+            return valueOrDefault(local, target);
+        };
+        get.route = Object.freeze({
+            scope,
+            name,
+            targetScope,
+            targetName
+        });
         Object.defineProperties(scopeObject, {
             [privateName]: {
                 value: scopeObject[name],
@@ -2258,14 +2035,7 @@ function set(root, scope, values) {
             },
             [name]: {
                 enumerable: true,
-                get () {
-                    const local = this[privateName];
-                    const target = targetScopeObject[targetName];
-                    if (isObject(local)) {
-                        return Object.assign({}, target, local);
-                    }
-                    return valueOrDefault(local, target);
-                },
+                get,
                 set (value) {
                     this[privateName] = value;
                 }
@@ -2276,7 +2046,7 @@ function set(root, scope, values) {
         appliers.forEach((apply)=>apply(this));
     }
 }
-var defaults = /* #__PURE__ */ new Defaults({
+const defaults = /* #__PURE__ */ new Defaults({
     _scriptable: (name)=>!name.startsWith('on'),
     _indexable: (name)=>name !== 'events',
     hover: {
@@ -2294,17 +2064,7 @@ var defaults = /* #__PURE__ */ new Defaults({
 
 const LINE_HEIGHT = /^(normal|(\d+(?:\.\d+)?)(px|em|%)?)$/;
 const FONT_STYLE = /^(normal|italic|initial|inherit|unset|(oblique( -?[0-9]?[0-9]deg)?))$/;
-/**
- * @alias Chart.helpers.options
- * @namespace
- */ /**
- * Converts the given line height `value` in pixels for a specific font `size`.
- * @param value - The lineHeight to parse (eg. 1.6, '14px', '75%', '1.6em').
- * @param size - The font size (in pixels) used to resolve relative `value`.
- * @returns The effective line height in pixels (size * 1.2 if value is invalid).
- * @see https://developer.mozilla.org/en-US/docs/Web/CSS/line-height
- * @since 2.7.0
- */ function toLineHeight(value, size) {
+ function toLineHeight(value, size) {
     const matches = ('' + value).match(LINE_HEIGHT);
     if (!matches || matches[1] === 'normal') {
         return size * 1.2;
@@ -2330,14 +2090,7 @@ function _readValueToProps(value, props) {
     }
     return ret;
 }
-/**
- * Converts the given value into a TRBL object.
- * @param value - If a number, set the value to all TRBL component,
- *  else, if an object, use defined properties and sets undefined ones to 0.
- *  x / y are shorthands for same value for left/right and top/bottom.
- * @returns The padding values (top, right, bottom, left)
- * @since 3.0.0
- */ function toTRBL(value) {
+ function toTRBL(value) {
     return _readValueToProps(value, {
         top: 'y',
         right: 'x',
@@ -2345,13 +2098,7 @@ function _readValueToProps(value, props) {
         left: 'x'
     });
 }
-/**
- * Converts the given value into a TRBL corners object (similar with css border-radius).
- * @param value - If a number, set the value to all TRBL corner components,
- *  else, if an object, use defined properties and sets undefined ones to 0.
- * @returns The TRBL corner values (topLeft, topRight, bottomLeft, bottomRight)
- * @since 3.0.0
- */ function toTRBLCorners(value) {
+ function toTRBLCorners(value) {
     return _readValueToProps(value, [
         'topLeft',
         'topRight',
@@ -2359,26 +2106,13 @@ function _readValueToProps(value, props) {
         'bottomRight'
     ]);
 }
-/**
- * Converts the given value into a padding object with pre-computed width/height.
- * @param value - If a number, set the value to all TRBL component,
- *  else, if an object, use defined properties and sets undefined ones to 0.
- *  x / y are shorthands for same value for left/right and top/bottom.
- * @returns The padding values (top, right, bottom, left, width, height)
- * @since 2.7.0
- */ function toPadding(value) {
+ function toPadding(value) {
     const obj = toTRBL(value);
     obj.width = obj.left + obj.right;
     obj.height = obj.top + obj.bottom;
     return obj;
 }
-/**
- * Parses font options and returns the font object.
- * @param options - A object that contains font options to be parsed.
- * @param fallback - A object that contains fallback font options.
- * @return The font object.
- * @private
- */ function toFont(options, fallback) {
+ function toFont(options, fallback) {
     options = options || {};
     fallback = fallback || defaults.font;
     let size = valueOrDefault(options.size, fallback.size);
@@ -2401,17 +2135,7 @@ function _readValueToProps(value, props) {
     font.string = toFontString(font);
     return font;
 }
-/**
- * Evaluates the given `inputs` sequentially and returns the first defined value.
- * @param inputs - An array of values, falling back to the last value.
- * @param context - If defined and the current value is a function, the value
- * is called with `context` as first argument and the result becomes the new input.
- * @param index - If defined and the current value is an array, the value
- * at `index` become the new input.
- * @param info - object to return information about resolution in
- * @param info.cacheable - Will be set to `false` if option is not cacheable.
- * @since 2.7.0
- */ function resolve(inputs, context, index, info) {
+ function resolve(inputs, context, index, info) {
     let cacheable = true;
     let i, ilen, value;
     for(i = 0, ilen = inputs.length; i < ilen; ++i){
@@ -2435,12 +2159,7 @@ function _readValueToProps(value, props) {
         }
     }
 }
-/**
- * @param minmax
- * @param grace
- * @param beginAtZero
- * @private
- */ function _addGrace(minmax, grace, beginAtZero) {
+ function _addGrace(minmax, grace, beginAtZero) {
     const { min, max } = minmax;
     const change = toDimension(grace, (max - min) / 2);
     const keepZero = (value, add)=>beginAtZero && value === 0 ? 0 : value + add;
@@ -2480,7 +2199,7 @@ const getLeftToRightAdapter = function() {
         x (x) {
             return x;
         },
-        setWidth (w) {},
+        setWidth (_w) {},
         textAlign (align) {
             return align;
         },
@@ -2496,37 +2215,37 @@ function getRtlAdapter(rtl, rectX, width) {
     return rtl ? getRightToLeftAdapter(rectX, width) : getLeftToRightAdapter();
 }
 function overrideTextDirection(ctx, direction) {
-    let style, original;
     if (direction === 'ltr' || direction === 'rtl') {
-        style = ctx.canvas.style;
-        original = [
-            style.getPropertyValue('direction'),
-            style.getPropertyPriority('direction')
-        ];
-        style.setProperty('direction', direction, 'important');
-        ctx.prevTextDirection = original;
+        ctx.prevTextDirection = ctx.direction;
+        ctx.direction = direction;
     }
 }
-function restoreTextDirection(ctx, original) {
+function restoreTextDirection(ctx, _original) {
+    const original = ctx.prevTextDirection;
     if (original !== undefined) {
         delete ctx.prevTextDirection;
-        ctx.canvas.style.setProperty('direction', original[0], original[1]);
+        ctx.direction = original;
     }
 }
 
+const angleFns = {
+    between: _angleBetween,
+    compare: _angleDiff,
+    normalize: _normalizeAngle
+};
+const valueFns = {
+    between: _isBetween,
+    compare: (a, b)=>a - b,
+    normalize: (x)=>x
+};
 function propertyFn(property) {
-    if (property === 'angle') {
-        return {
-            between: _angleBetween,
-            compare: _angleDiff,
-            normalize: _normalizeAngle
-        };
-    }
-    return {
-        between: _isBetween,
-        compare: (a, b)=>a - b,
-        normalize: (x)=>x
-    };
+    return property === 'angle' ? angleFns : valueFns;
+}
+function shouldStart({ between, compare }, inside, startBound, prevValue, value) {
+    return inside || between(startBound, prevValue, value) && compare(startBound, prevValue) !== 0;
+}
+function shouldStop({ between, compare }, inside, endBound, prevValue, value) {
+    return !inside || compare(endBound, value) === 0 || between(endBound, prevValue, value);
 }
 function normalizeSegment({ start, end, count, loop, style }) {
     return {
@@ -2573,16 +2292,13 @@ function getSegment(segment, points, bounds) {
     }
     const { property, start: startBound, end: endBound } = bounds;
     const count = points.length;
-    const { compare, between, normalize } = propertyFn(property);
+    const fns = propertyFn(property);
+    const { compare, between, normalize } = fns;
     const { start, end, loop, style } = getSegment(segment, points, bounds);
     const result = [];
     let inside = false;
     let subStart = null;
     let value, point, prevValue;
-    const startIsBefore = ()=>between(startBound, prevValue, value) && compare(startBound, prevValue) !== 0;
-    const endIsBefore = ()=>compare(endBound, value) === 0 || between(endBound, prevValue, value);
-    const shouldStart = ()=>inside || startIsBefore();
-    const shouldStop = ()=>!inside || endIsBefore();
     for(let i = start, prev = start; i <= end; ++i){
         point = points[i % count];
         if (point.skip) {
@@ -2593,10 +2309,10 @@ function getSegment(segment, points, bounds) {
             continue;
         }
         inside = between(value, startBound, endBound);
-        if (subStart === null && shouldStart()) {
+        if (subStart === null && shouldStart(fns, inside, startBound, prevValue, value)) {
             subStart = compare(value, startBound) === 0 ? i : prev;
         }
-        if (subStart !== null && shouldStop()) {
+        if (subStart !== null && shouldStop(fns, inside, endBound, prevValue, value)) {
             result.push(normalizeSegment({
                 start: subStart,
                 end: i,
@@ -2712,13 +2428,13 @@ function getSegment(segment, points, bounds) {
     const completeLoop = !!line._fullLoop && start === 0 && end === count - 1;
     return splitByStyles(line, solidSegments(points, start, max, completeLoop), points, segmentOptions);
 }
- function splitByStyles(line, segments, points, segmentOptions) {
+function splitByStyles(line, segments, points, segmentOptions) {
     if (!segmentOptions || !segmentOptions.setContext || !points) {
         return segments;
     }
     return doSplitByStyles(line, segments, points, segmentOptions);
 }
- function doSplitByStyles(line, segments, points, segmentOptions) {
+function doSplitByStyles(line, segments, points, segmentOptions) {
     const chartContext = line._chart.getContext();
     const baseStyle = readStyle(line.options);
     const { _datasetIndex: datasetIndex, options: { spanGaps } } = line;
@@ -2792,7 +2508,7 @@ function styleChanged(style, prevStyle) {
         return false;
     }
     const cache = [];
-    const replacer = function(key, value) {
+    const replacer = function(_key, value) {
         if (!isPatternOrGradient(value)) {
             return value;
         }
@@ -2864,11 +2580,13 @@ exports._factorize = _factorize;
 exports._filterBetween = _filterBetween;
 exports._getParentNode = _getParentNode;
 exports._getStartAndCountOfVisiblePoints = _getStartAndCountOfVisiblePoints;
+exports._hasOwn = _hasOwn;
 exports._int16Range = _int16Range;
 exports._isBetween = _isBetween;
 exports._isClickEvent = _isClickEvent;
 exports._isDomSupported = _isDomSupported;
 exports._isPointInArea = _isPointInArea;
+exports._isRadialScale = _isRadialScale;
 exports._limitValue = _limitValue;
 exports._longestText = _longestText;
 exports._lookup = _lookup;
@@ -2879,6 +2597,7 @@ exports._mergerIf = _mergerIf;
 exports._normalizeAngle = _normalizeAngle;
 exports._parseObjectDataRadialScale = _parseObjectDataRadialScale;
 exports._pointInLine = _pointInLine;
+exports._pointerOwnsActive = _pointerOwnsActive;
 exports._readValueToProps = _readValueToProps;
 exports._rlookupByKey = _rlookupByKey;
 exports._scaleRangesChanged = _scaleRangesChanged;
