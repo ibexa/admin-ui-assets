@@ -153,6 +153,14 @@ export default class DatasetController {
     update(mode: string): void;
     draw(): void;
     /**
+     * Whether the data item at `index` is shown. A hidden data item cannot be active.
+     * Controllers that hide data by `chart.toggleDataVisibility` also check that.
+     * @param {number} index - data index
+     * @returns {boolean}
+     * @protected
+     */
+    protected _isDataVisible(index: number): boolean;
+    /**
        * Returns a set of predefined style properties that should be used to represent the dataset
        * or the data if the index is specified
        * @param {number} index - data index
@@ -214,6 +222,16 @@ export default class DatasetController {
        * @private
        */
     private _setStyle;
+    /**
+     * Ends the hover style of a data element without animating it, before an update
+     * that animates the element in its own mode (for example 'hide'). An element of a
+     * controller that shares its options gets the shared options back, because the
+     * update animates those and leaves the element's own options alone.
+     * @param {import('./core.element.js').default} element - the data element
+     * @param {number} index - data index
+     * @private
+     */
+    private _clearHoverStyle;
     removeHoverStyle(element: any, datasetIndex: any, index: any): void;
     setHoverStyle(element: any, datasetIndex: any, index: any): void;
     /**
@@ -228,6 +246,12 @@ export default class DatasetController {
        * @private
        */
     private _resyncElements;
+    _newElements: any[];
+    /**
+       * Resets the given elements that are still in the dataset, in contiguous runs.
+       * @private
+       */
+    private _resetElements;
     /**
        * @private
        */
