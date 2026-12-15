@@ -55,6 +55,21 @@ git checkout -q $NEXT_BRANCH > /dev/null && git pull > /dev/null
 git merge -q $BRANCH > /dev/null
 check_process "merge $BRANCH to $NEXT_BRANCH"
 
+# The "move-custom-types" script from package.json moves the custom types to the vendors
+# directory and removes their source directory. That removal is committed on the next branch
+# and merging the stable branch does not bring the directory back, so it is restored from the
+# stable branch before every build.
+#
+# Known limitation, left on purpose: changing an existing file of this directory on the stable
+# branch conflicts with its removal on the next branch, so the merge above fails. Resolve that
+# merge by hand on the next branch (keep the files removed) and run this script again.
+CUSTOM_TYPES_DIR="src/bundle/Resources/public/custom-types"
+if git cat-file -e "$BRANCH:$CUSTOM_TYPES_DIR" 2>/dev/null; then
+    echo "# Restoring $CUSTOM_TYPES_DIR from $BRANCH"
+    git restore --source="$BRANCH" --worktree -- "$CUSTOM_TYPES_DIR"
+    check_process "restore $CUSTOM_TYPES_DIR from $BRANCH"
+fi
+
 jq --indent 4 '.scripts["postinstall"] = "(cd node_modules/@ibexa/design-system && yarn install &&yarn packages:build)"' package.json > package.json.tmp && mv package.json.tmp package.json
 ./bin/prepare_release_files.sh
 RELEASE_FILES_STATUS=$?
