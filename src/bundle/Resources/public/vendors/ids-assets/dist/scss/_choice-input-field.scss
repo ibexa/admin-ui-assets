@@ -1,0 +1,30 @@
+@use 'functions' as *;
+@use 'variables' as *;
+
+.ids-choice-input-field {
+    --ids-input-hover-border-color: var(--ids-input-hover-color, #{$color-primary-80});
+    --ids-input-hover-text-color: var(--ids-input-hover-color, #{$color-primary-80});
+
+    display: flex;
+    align-items: flex-start;
+    gap: calculateRem(8px);
+
+    &__input-wrapper {
+        display: flex;
+        align-items: center;
+        height: var(--ids-choice-input-line-height);
+    }
+
+    &--disabled {
+        .ids-choice-input-label {
+            color: var(--ids-input-disabled-text-color, #{$color-neutral-150});
+            pointer-events: none;
+        }
+    }
+
+    &:hover:not(&--disabled) {
+        .ids-choice-input-label {
+            color: var(--ids-input-hover-text-color);
+        }
+    }
+}
