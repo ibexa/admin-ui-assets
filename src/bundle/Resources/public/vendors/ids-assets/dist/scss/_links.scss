@@ -1,7 +1,38 @@
+@use 'functions' as *;
 @use 'variables' as *;
+@use 'mixins/theming';
 
 .ids-link {
-    font-family: $font-family-alt;
+    --ids-link-text-color: #{$color-neutral-240};
+    --ids-link-hover-text-color: #{$color-primary-80};
+    --ids-link-focus-border-color: #{$color-primary-80};
+    --ids-link-focus-box-shadow: #{$box-shadow-focus-primary};
+
+    margin-inline: calculateRem(-2px);
+    padding-inline: calculateRem(2px);
+    font-family: $font-family;
     text-decoration: underline;
-    color: $color-neutral-240;
+    color: var(--ids-link-text-color);
+    border-radius: $border-radius-small;
+
+    &:hover {
+        color: var(--ids-link-hover-text-color);
+    }
+
+    &:focus {
+        outline: none;
+    }
+
+    &:focus-visible {
+        box-shadow:
+            0 0 0 calculateRem(1px) var(--ids-link-focus-border-color),
+            var(--ids-link-focus-box-shadow);
+    }
+
+    @include theming.on-dark {
+        --ids-link-text-color: #{$color-neutral-30};
+        --ids-link-hover-text-color: #{$color-primary-20};
+        --ids-link-focus-border-color: #{$color-neutral-10};
+        --ids-link-focus-box-shadow: #{$box-shadow-focus-dark_surface};
+    }
 }
